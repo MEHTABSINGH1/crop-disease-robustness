@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>From Lab to Field – Mehtab Singh</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm; }
+  body { font-family: Cambria, "Times New Roman", serif; font-size: 10.1pt; line-height: 1.36; color: #111; margin: 0; }
+  h1 { font-size: 16pt; text-align: center; margin: 0 0 4px; line-height: 1.2; }
+  .authors { text-align: center; font-size: 10pt; }
+  .affil { text-align: center; font-size: 9pt; color: #444; margin-bottom: 8px; }
+  .abstract { margin: 0 22px 8px; font-size: 9.5pt; text-align: justify; }
+  .abstract b:first-child { display: block; text-align: center; margin-bottom: 2px; }
+  h2 { font-size: 11.3pt; margin: 10px 0 4px; border-bottom: 1px solid #999; padding-bottom: 1px; }
+  p { margin: 4px 0; text-align: justify; }
+  table { page-break-inside: avoid; border-collapse: collapse; margin: 6px auto; font-size: 8.7pt; }
+  th, td { padding: 2px 7px; text-align: center; border-bottom: 1px solid #ddd; }
+  thead th { border-top: 1.5px solid #222; border-bottom: 1px solid #222; }
+  tbody tr:last-child td { border-bottom: 1.5px solid #222; }
+  td:first-child, th:first-child { text-align: left; }
+  .cap { font-size: 8.7pt; color: #333; text-align: center; margin: 2px 8px 8px; }
+  figure { margin: 6px 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; }
+  ul, ol { margin: 3px 0 3px 18px; padding: 0; } li { margin: 2px 0; }
+  .refs { font-size: 8.7pt; }
+  a { color: #0b3d91; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1>From Lab to Field: Robustness of CNNs and Vision Transformers<br>for Crop-Disease Detection under Distribution Shift</h1>
+<div class="authors">Mehtab Singh</div>
+<div class="affil">M.Tech Data Science &amp; AI, IIIT Dharwad · Code, predictions and logs: <a href="https://github.com/MEHTABSINGH1/crop-disease-robustness">github.com/MEHTABSINGH1/crop-disease-robustness</a></div>
+
+<div class="abstract"><b>Abstract</b>
+Plant-disease classifiers trained on PlantVillage report near-perfect accuracy, but its images are single leaves on a plain lab background. We train a CNN (ResNet-50), a supervised Vision Transformer (DeiT-S) and a self-supervised one (ViT-S DINO) only on lab images and test them on 2,087 web and field photos of the same 27 classes (PlantDoc). Splits are leaf-disjoint, and no field image duplicates a lab image. Accuracy falls from 96–98% to 18–26%, a gap of 72–79 points. A background-swap augmentation, which pastes segmented leaves onto random textures, recovers 7.5–8.7 points for every model (p &lt; 0.001), and the best model (DeiT-S) reaches 35.1%. The Transformer beats the CNN of equal size by 3.5–4.7 points, but self-supervised DINO pre-training is 8 points worse than supervised. In the field, temperature scaling fitted on lab data makes calibration worse (ECE up to 56%). BatchNorm re-estimation adds about 2 points, and TENT adds nothing reliable. Grad-CAM shows that attending to the leaf is not sufficient for transfer.
+</div>
+
+<figure><img src="../results/figures/lab_vs_field.png" alt="lab vs field">
+<div class="cap"><b>Figure 1.</b> Accuracy on new lab leaves (PlantVillage) and on field photos (PlantDoc) of the same 27 classes. Seed 0.</div></figure>
+
+<h2>1. Setup</h2>
+<p><b>Data.</b> We use the 27 PlantVillage classes that have an exact PlantDoc counterpart, so the label space is identical and only the images change. Training uses 100 lab images per class (2,700). Validation leaves are held out by PlantVillage's leaf map. 834 official test images whose leaf also occurs in training were removed, so the lab test measures new leaves (1,946-image stratified subset). Every PlantDoc image was hashed against all PlantVillage images (0 matches), and 22 internal near-duplicates were removed. 462 PlantDoc images (field-dev) are used only to choose TENT's learning rate. The other 2,087 (field test) are never seen during training or model selection.</p>
+<p><b>Models and training.</b> ImageNet-1k backbones from timm: ResNet-50 (23.6M parameters), DeiT-S (21.7M, supervised) and ViT-S/16 DINO (21.7M, self-supervised). The last two share an architecture. AdamW, cosine schedule, label smoothing 0.1, 3 epochs, fp32. The best epoch is chosen on lab validation. <i>Standard</i> augmentation is a random crop and flip. <i>Background swap</i> adds RandAugment, colour jitter, blur and erasing, and, with p = 0.8, cuts out the leaf with PlantVillage's segmentation mask and pastes it at a random scale and position onto one of 3,760 DTD textures.</p>
+<p><b>Evaluation.</b> We report accuracy, macro-F1 and ECE (15 bins), and use a paired bootstrap over field images (5,000 resamples) for comparisons. Test-time adaptation runs on a fixed, mixed field stream (batch 64): BN re-estimation, and TENT (entropy minimisation on normalisation-layer parameters, one pass, learning rate from {1e-5, 1e-4, 1e-3} chosen on field-dev). Grad-CAM leaf attention is the share of CAM mass inside the true leaf mask on 400 lab images.</p>
+
+<h2>2. Results</h2>
+<table>
+<thead><tr><th>Backbone</th><th>Training</th><th>Lab acc</th><th>Field acc</th><th>Drop</th><th>Field F1</th><th>Field ECE</th><th>ECE, T from lab</th><th>+ BN / TENT</th></tr></thead>
+<tbody>
+<tr><td>ResNet-50</td><td>standard</td><td>96.2</td><td>22.9</td><td>73.3</td><td>19.6</td><td>35.9</td><td>55.6</td><td>25.1 / 25.1</td></tr>
+<tr><td>ResNet-50</td><td>background swap</td><td>92.8</td><td>30.4</td><td>62.4</td><td>28.8</td><td>20.8</td><td>38.2</td><td>32.3 / 32.7</td></tr>
+<tr><td>DeiT-S</td><td>standard</td><td>98.0</td><td>26.4</td><td>71.6</td><td>22.2</td><td>11.3</td><td>33.8</td><td>– / 26.3</td></tr>
+<tr><td>DeiT-S</td><td>background swap</td><td>94.9</td><td><b>35.1</b></td><td>59.8</td><td><b>31.2</b></td><td>9.4</td><td>32.2</td><td>– / 32.4</td></tr>
+<tr><td>ViT-S DINO</td><td>standard</td><td>97.4</td><td>18.2</td><td>79.2</td><td>15.1</td><td>18.1</td><td>48.8</td><td>– / 18.2</td></tr>
+<tr><td>ViT-S DINO</td><td>background swap</td><td>93.7</td><td>26.5</td><td>67.2</td><td>24.7</td><td>11.2</td><td>35.0</td><td>– / 26.6</td></tr>
+</tbody></table>
+<div class="cap"><b>Table 1.</b> Accuracy, macro-F1 and ECE in % (seed 0). Last column: field accuracy after BN re-estimation / TENT (BN only for BatchNorm models). Chance is 3.7%.</div>
+
+<table>
+<thead><tr><th>Paired comparison on field test</th><th>Δ field acc</th><th>95% CI</th></tr></thead>
+<tbody>
+<tr><td>ResNet-50: background swap − standard</td><td>+7.5</td><td>[+5.4, +9.5]</td></tr>
+<tr><td>DeiT-S: background swap − standard</td><td>+8.7</td><td>[+6.8, +10.6]</td></tr>
+<tr><td>ViT-S DINO: background swap − standard</td><td>+8.3</td><td>[+6.4, +10.3]</td></tr>
+<tr><td>DeiT-S − ResNet-50 (standard / background swap)</td><td>+3.5 / +4.7</td><td>[+1.7, +5.3] / [+2.8, +6.7]</td></tr>
+<tr><td>ViT-S DINO − DeiT-S (standard / background swap)</td><td>−8.2 / −8.5</td><td>[−9.9, −6.4] / [−10.5, −6.6]</td></tr>
+</tbody></table>
+<div class="cap"><b>Table 2.</b> Paired bootstrap over the 2,087 field images. All p &lt; 0.001. The intervals capture image sampling noise, not training-seed variance.</div>
+
+<figure><img src="../results/figures/gradcam_field.png" alt="grad-cam" style="max-width:88%">
+<div class="cap"><b>Figure 2.</b> Grad-CAM on the first six field images (fixed order) that the standard ResNet-50 misclassifies. On stock photos of apples it attends to the fruit; after background-swap training it attends to the leaf and is correct.</div></figure>
+
+<h2>3. Findings</h2>
+<ol>
+  <li><b>The gap is the problem, not the lab score.</b> All models reach 96–98% on new lab leaves but only 18–26% in the field, a 72–79 point drop. Lab accuracy says almost nothing about field accuracy.</li>
+  <li><b>Removing the background shortcut helps every architecture</b> by 7.5–8.7 points, while costing 3–4 points in the lab. It also halves ResNet-50's field ECE (35.9 → 20.8).</li>
+  <li><b>Transformer &gt; CNN, but self-supervised &lt; supervised.</b> DeiT-S beats ResNet-50 by 3.5–4.7 points. DINO, with the same architecture, is about 8 points worse than DeiT-S in the field despite equal lab accuracy. With only 2,700 training images, the supervised ImageNet features transferred better.</li>
+  <li><b>Lab calibration does not carry over.</b> Temperatures fitted on lab data are below 1 (0.47–0.63, consistent with label smoothing), so they sharpen the models and raise field ECE to 32–56%. Only field-fitted temperatures give a well-calibrated model (ECE 2–5%), which means a few labelled field images are worth collecting.</li>
+  <li><b>Test-time adaptation is weak here.</b> BN re-estimation adds about 2 points to ResNet-50, and TENT adds nothing beyond it. On Transformers TENT changed accuracy by at most 0.1 points, or lost 2.7 when the learning rate chosen on field-dev did not transfer.</li>
+  <li><b>Leaf attention is not sufficient.</b> Background swap raised ResNet-50's leaf attention from 79% to 87%, but DINO attends to the leaf most (95–97%) and transfers worst, while DeiT-S attends least (62–68%) and transfers best.</li>
+</ol>
+
+<h2>4. Limitations</h2>
+<ul>
+  <li>One training seed, 100 lab images per class and 3 epochs, sized for one power-limited laptop GPU. Gaps of a few points (DeiT-S vs. ResNet-50) need more seeds to confirm.</li>
+  <li>PlantDoc is noisy (web images, some fruit-only or multi-leaf photos), so absolute field accuracy is low for every method. Only one background-removal augmentation and two adaptation methods were tried.</li>
+</ul>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>S. P. Mohanty, D. P. Hughes, M. Salathé. Using Deep Learning for Image-Based Plant Disease Detection. Frontiers in Plant Science, 2016.</li>
+  <li>D. Singh et al. PlantDoc: A Dataset for Visual Plant Disease Detection. CoDS-COMAD 2020.</li>
+  <li>H. Touvron et al. Training Data-Efficient Image Transformers. ICML 2021. · M. Caron et al. Emerging Properties in Self-Supervised Vision Transformers. ICCV 2021.</li>
+  <li>D. Wang et al. Tent: Fully Test-Time Adaptation by Entropy Minimization. ICLR 2021. · S. Schneider et al. Improving Robustness against Common Corruptions by Covariate Shift Adaptation. NeurIPS 2020.</li>
+  <li>C. Guo et al. On Calibration of Modern Neural Networks. ICML 2017. · R. R. Selvaraju et al. Grad-CAM. ICCV 2017.</li>
+</ol>
+</body>
+</html>

@@ -104,7 +104,8 @@ def main():
     md = ["# Results: lab-to-field robustness (PlantVillage → PlantDoc)\n",
           f"_{len(df)} training runs. Lab = PlantVillage test (leaf-disjoint, {int(len(next(iter(logits.values()))['pv_test_y'])):,} images); "
           f"field = PlantDoc field test ({int(len(next(iter(logits.values()))['field_test_y'])):,} images, never used for training "
-          "or model selection). Accuracy in %, mean ± std over seeds. ECE = expected calibration error (%, 15 bins)._\n"]
+          "or model selection). Accuracy in %" + (", mean ± std over seeds" if df.seed.nunique() > 1 else
+          ", one training seed (seed 0)") + ". ECE = expected calibration error (%, 15 bins)._\n"]
 
     # ---- Table 1: backbone x augmentation
     md += ["## 1. Lab vs. field accuracy\n",
@@ -134,8 +135,11 @@ def main():
             seed_correct(logits, "deit_small", g))
     if comps:
         md += ["\n## 2. Paired comparisons on the field test set\n",
-               "_Difference in field accuracy (points), per-image correctness averaged over seeds, 95% CI and two-sided p "
-               "from 5,000 paired bootstrap resamples of images._\n",
+               "_Difference in field accuracy (points), per-image correctness" +
+               (" averaged over seeds" if df.seed.nunique() > 1 else "") +
+               ", 95% CI and two-sided p from 5,000 paired bootstrap resamples of the 2,087 field images "
+               "(p = 0.0002 is the resolution limit, i.e. no resample crossed zero). This captures image sampling "
+               "noise, not training-seed variance._\n",
                "| Comparison | Δ field acc | 95% CI | p |", "|---|---|---|---|"]
         md += [f"| {c['comparison']} | {c['diff']:+.1f} | [{c['lo']:+.1f}, {c['hi']:+.1f}] | {c['p']:.4f} |" for c in comps]
 

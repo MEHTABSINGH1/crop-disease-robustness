@@ -1,0 +1,141 @@
+{
+ "n_runs": 6,
+ "lab_acc_base_mean": 97.19,
+ "field_acc_base_mean": 22.5,
+ "drop_base_mean": 74.69,
+ "drop_base_range": [
+  71.6,
+  79.2
+ ],
+ "per_config": {
+  "deit_small__base": {
+   "lab_acc": 98.0,
+   "field_acc": 26.4,
+   "gap": 71.59,
+   "field_f1": 22.17,
+   "field_ece": 11.28,
+   "field_ece_T_lab": 33.77
+  },
+  "deit_small__bgswap": {
+   "lab_acc": 94.86,
+   "field_acc": 35.07,
+   "gap": 59.79,
+   "field_f1": 31.2,
+   "field_ece": 9.43,
+   "field_ece_T_lab": 32.15
+  },
+  "resnet50__base": {
+   "lab_acc": 96.2,
+   "field_acc": 22.9,
+   "gap": 73.29,
+   "field_f1": 19.55,
+   "field_ece": 35.89,
+   "field_ece_T_lab": 55.64
+  },
+  "resnet50__bgswap": {
+   "lab_acc": 92.81,
+   "field_acc": 30.38,
+   "gap": 62.43,
+   "field_f1": 28.84,
+   "field_ece": 20.77,
+   "field_ece_T_lab": 38.19
+  },
+  "vit_small_dino__base": {
+   "lab_acc": 97.38,
+   "field_acc": 18.21,
+   "gap": 79.17,
+   "field_f1": 15.08,
+   "field_ece": 18.13,
+   "field_ece_T_lab": 48.83
+  },
+  "vit_small_dino__bgswap": {
+   "lab_acc": 93.73,
+   "field_acc": 26.55,
+   "gap": 67.19,
+   "field_f1": 24.66,
+   "field_ece": 11.21,
+   "field_ece_T_lab": 34.96
+  }
+ },
+ "best_config": {
+  "backbone": "deit_small",
+  "aug": "bgswap",
+  "field_acc": 35.07
+ },
+ "best_base_field_acc": 26.4,
+ "tent_lr": {
+  "resnet50__base": 1e-05,
+  "resnet50__bgswap": 0.001,
+  "deit_small__base": 1e-05,
+  "deit_small__bgswap": 0.001,
+  "vit_small_dino__base": 1e-05,
+  "vit_small_dino__bgswap": 1e-05
+ },
+ "comparisons": [
+  {
+   "comparison": "ResNet-50: strong + background swap \u2212 standard",
+   "diff": 7.474844274077624,
+   "lo": 5.41447053186392,
+   "hi": 9.535218016291328,
+   "p": 0.0002
+  },
+  {
+   "comparison": "DeiT-S (sup.): strong + background swap \u2212 standard",
+   "diff": 8.672735984666986,
+   "lo": 6.756109247724006,
+   "hi": 10.637278390033542,
+   "p": 0.0002
+  },
+  {
+   "comparison": "ViT-S DINO (self-sup.): strong + background swap \u2212 standard",
+   "diff": 8.337326305701964,
+   "lo": 6.420699568758984,
+   "hi": 10.349784379492094,
+   "p": 0.0002
+  },
+  {
+   "comparison": "[base] DeiT-S \u2212 ResNet-50",
+   "diff": 3.4978437949209393,
+   "lo": 1.6770483948251078,
+   "hi": 5.270723526593196,
+   "p": 0.0002
+  },
+  {
+   "comparison": "[base] ViT-S DINO \u2212 DeiT-S (same architecture)",
+   "diff": -8.19357930043124,
+   "lo": -9.918543363679923,
+   "hi": -6.420699568758984,
+   "p": 0.0002
+  },
+  {
+   "comparison": "[bgswap] DeiT-S \u2212 ResNet-50",
+   "diff": 4.695735505510302,
+   "lo": 2.827024436990896,
+   "hi": 6.660277910876856,
+   "p": 0.0002
+  },
+  {
+   "comparison": "[bgswap] ViT-S DINO \u2212 DeiT-S (same architecture)",
+   "diff": -8.528988979396262,
+   "lo": -10.493531384762818,
+   "hi": -6.5644465740297075,
+   "p": 0.0002
+  }
+ ],
+ "tta": {
+  "deit_small__base__none": 26.4,
+  "deit_small__base__tent": 26.31,
+  "deit_small__bgswap__none": 35.07,
+  "deit_small__bgswap__tent": 32.39,
+  "resnet50__base__bn": 25.06,
+  "resnet50__base__none": 22.9,
+  "resnet50__base__tent": 25.06,
+  "resnet50__bgswap__bn": 32.34,
+  "resnet50__bgswap__none": 30.38,
+  "resnet50__bgswap__tent": 32.68,
+  "vit_small_dino__base__none": 18.21,
+  "vit_small_dino__base__tent": 18.21,
+  "vit_small_dino__bgswap__none": 26.55,
+  "vit_small_dino__bgswap__tent": 26.59
+ }
+}

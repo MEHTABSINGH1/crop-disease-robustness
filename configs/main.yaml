@@ -1,10 +1,13 @@
-# Main study, sized for one laptop GPU (GTX 1660 Ti, fp32): 4 backbones x 3 training
-# augmentations x 2 seeds = 24 runs. 100 lab images per class for training (2,700 images),
-# 3 epochs; lab val and lab test each subsampled to ~2,000 images (74 per class, fixed seed).
-# The field sets (462 dev / 2,087 test) are always used in full.
-backbones: [resnet50, efficientnet_b0, deit_small, vit_small_dino]
-augs: [base, strong, bgswap]
-seeds: [0, 1]
+# Core study, sized for one power-limited laptop GPU (GTX 1660 Ti, fp32) and a deadline:
+# 3 backbones x 2 training augmentations, seed 0 (6 runs). Covers CNN vs. Transformer
+# (ResNet-50 vs. DeiT-S), supervised vs. self-supervised pre-training with the same
+# architecture (DeiT-S vs. ViT-S DINO), and standard vs. background-swap augmentation.
+# 100 lab images per class for training (2,700 images), 3 epochs; lab val and lab test each
+# subsampled to ~2,000 images (74 per class, fixed seed). Field sets are always used in full.
+# Extending: add seeds [0, 1, 2], augs [base, strong, bgswap], efficientnet_b0 / convnext_tiny.
+backbones: [resnet50, deit_small, vit_small_dino]
+augs: [base, bgswap]
+seeds: [0]
 epochs: 3
 batch_size: 48
 max_per_class: 100

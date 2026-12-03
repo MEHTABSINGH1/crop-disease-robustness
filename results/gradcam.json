@@ -1,0 +1,12 @@
+{
+ "n_images": 400,
+ "leaf_area_share": 59.3,
+ "leaf_attention": {
+  "deit_small__base": 68.3,
+  "deit_small__bgswap": 61.6,
+  "resnet50__base": 79.2,
+  "resnet50__bgswap": 86.7,
+  "vit_small_dino__base": 94.9,
+  "vit_small_dino__bgswap": 96.8
+ }
+}
