@@ -35,7 +35,7 @@
 Plant-disease classifiers trained on PlantVillage report near-perfect accuracy, but its images are single leaves on a plain lab background. We train a CNN (ResNet-50), a supervised Vision Transformer (DeiT-S) and a self-supervised one (ViT-S DINO) only on lab images and test them on 2,087 web and field photos of the same 27 classes (PlantDoc). Splits are leaf-disjoint, and no field image duplicates a lab image. Accuracy falls from 96–98% to 18–26%, a gap of 72–79 points. A background-swap augmentation, which pastes segmented leaves onto random textures, recovers 7.5–8.7 points for every model (p &lt; 0.001), and the best model (DeiT-S) reaches 35.1%. The Transformer beats the CNN of equal size by 3.5–4.7 points, but self-supervised DINO pre-training is 8 points worse than supervised. In the field, temperature scaling fitted on lab data makes calibration worse (ECE up to 56%). BatchNorm re-estimation adds about 2 points, and TENT adds nothing reliable. Grad-CAM shows that attending to the leaf is not sufficient for transfer.
 </div>
 
-<figure><img src="../results/figures/lab_vs_field.png" alt="lab vs field">
+<figure><img src="img/lab_vs_field.jpg" alt="lab vs field">
 <div class="cap"><b>Figure 1.</b> Accuracy on new lab leaves (PlantVillage) and on field photos (PlantDoc) of the same 27 classes. Seed 0.</div></figure>
 
 <h2>1. Setup</h2>
@@ -67,7 +67,7 @@ Plant-disease classifiers trained on PlantVillage report near-perfect accuracy, 
 </tbody></table>
 <div class="cap"><b>Table 2.</b> Paired bootstrap over the 2,087 field images. All p &lt; 0.001. The intervals capture image sampling noise, not training-seed variance.</div>
 
-<figure><img src="../results/figures/gradcam_field.png" alt="grad-cam" style="max-width:88%">
+<figure><img src="img/gradcam_field.jpg" alt="grad-cam" style="max-width:88%">
 <div class="cap"><b>Figure 2.</b> Grad-CAM on the first six field images (fixed order) that the standard ResNet-50 misclassifies. On stock photos of apples it attends to the fruit; after background-swap training it attends to the leaf and is correct.</div></figure>
 
 <h2>3. Findings</h2>
