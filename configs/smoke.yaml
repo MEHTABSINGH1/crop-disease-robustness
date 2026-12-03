@@ -1,0 +1,10 @@
+# End-to-end check in a few minutes: tiny subsample, 1 epoch, two backbones, all augmentations.
+backbones: [resnet50, deit_small]
+augs: [base, bgswap]
+seeds: [0]
+epochs: 1
+batch_size: 32
+max_per_class: 10
+lab_eval_max: 200
+workers: 2
+out: results/quick
